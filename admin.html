@@ -1,0 +1,42 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>തണലോരം Admin</title>
+<style>body{font:15px sans-serif;background:#102C60;color:#fff;padding:16px}input,select,button{padding:9px;border-radius:8px;border:0;margin:3px}button{background:#E9DD13;font-weight:700}
+#st{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}#st div{background:#173B78;padding:12px;border-radius:12px}#st b{font-size:26px;display:block;color:#E9DD13}#st i{display:block;height:6px;background:#D47A29}
+.w{overflow-x:auto}table{width:100%;border-collapse:collapse;background:#fff;color:#102C60}td,th{padding:8px;border-bottom:1px solid #ddd;text-align:left;white-space:nowrap}th{cursor:pointer}</style>
+<form id="lg"><h2>Admin login</h2><input type="email" id="em" required placeholder="Email"><input type="password" id="pw" required placeholder="Password"><button>Log in</button></form>
+<main id="m" hidden><h2>Registrations</h2><button id="out">Log out</button><div id="st"></div><h3>Recent activity</h3><p id="rc"></p>
+<input id="q" placeholder="Search name, membership, phone"><select id="r"><option value="">All roles</option></select><input type="date" id="d"><br><button id="xl">Download Excel</button><button id="pdf">Download PDF</button> (exports the filtered list)
+<div class="w"><table id="t"></table></div></main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script><script src="config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js"></script><script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+<script>
+const H=['Registration ID','Full Name','WhatsApp','Membership No.','Role','Registered (IST)'],K=['reg_id','full_name','whatsapp_number','membership_number','organization_role','created_at'];
+let all=[],view=[],key='created_at',dir=-1;
+const esc=s=>String(s).replace(/[&<>"]/g,c=>`&#${c.charCodeAt(0)};`),when=s=>new Date(s).toLocaleString('en-IN',{timeZone:'Asia/Kolkata'}),row=x=>K.map(k=>k=='created_at'?when(x[k]):x[k]);
+CFG.roles.forEach(r=>$('#r').add(new Option(r)));
+async function load(){const a=await db.rpc('is_admin');if(!a.data){await db.auth.signOut();return alert('This account is not an administrator.')}
+ all=[];for(let i=0;;i+=1000){const {data,error}=await db.from('registrations').select().order('id').range(i,i+999);if(error)return alert(error.message);all.push(...data);if(data.length<1000)break}
+ $('#lg').hidden=true;$('#m').hidden=false;
+ $('#st').innerHTML=['Total',...CFG.roles].map(r=>{const n=r=='Total'?all.length:all.filter(x=>x.organization_role==r).length;return `<div>${r}<b>${n}</b><i style="width:${all.length?n/all.length*100:0}%"></i></div>`}).join('');
+ $('#rc').innerHTML=all.slice(-5).reverse().map(x=>`${esc(x.full_name)}, ${when(x.created_at)}`).join('<br>')||'No registrations yet';show()}
+function show(){const q=$('#q').value.toLowerCase(),r=$('#r').value,d=$('#d').value;
+ view=all.filter(x=>(!q||[x.full_name,x.membership_number,x.whatsapp_number].some(v=>v.toLowerCase().includes(q)))&&(!r||x.organization_role==r)&&(!d||new Date(x.created_at).toLocaleDateString('en-CA',{timeZone:'Asia/Kolkata'})==d)).sort((a,b)=>String(a[key]).localeCompare(String(b[key]))*dir);
+ $('#t').innerHTML=`<tr>${H.map((h,i)=>`<th data-k="${K[i]}">${h}</th>`).join('')}<th></th></tr>`+view.map(x=>`<tr>${row(x).map(v=>`<td>${esc(v)}</td>`).join('')}<td><button data-v="${x.id}">View</button><button data-x="${x.id}">Delete</button></td></tr>`).join('')}
+$('#t').onclick=async e=>{const s=e.target.dataset;if(s.k){dir=key==s.k?-dir:1;key=s.k;show()}
+ if(s.v){const x=all.find(x=>x.id==s.v);alert(row(x).map((v,i)=>H[i]+': '+v).join('\n'))}
+ if(s.x&&confirm('Delete this registration?')){const {error}=await db.from('registrations').delete().eq('id',s.x);error?alert(error.message):load()}};
+$('#q').oninput=$('#r').onchange=$('#d').onchange=show;
+$('#lg').onsubmit=async e=>{e.preventDefault();const {error}=await db.auth.signInWithPassword({email:$('#em').value,password:$('#pw').value});error?alert('Wrong email or password.'):load()};
+$('#out').onclick=async()=>{await db.auth.signOut();location.reload()};
+db.auth.getSession().then(({data})=>data.session&&load());
+function save(b,n){const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=n;a.click()}
+$('#xl').onclick=async()=>{const w=new ExcelJS.Workbook(),s=w.addWorksheet('Registrations');s.columns=H.map(h=>({header:h,width:24}));
+ view.forEach(x=>s.addRow(K.map(k=>k=='created_at'?new Date(Date.parse(x[k])+19800000):x[k])));s.getColumn(6).numFmt='dd-mm-yyyy hh:mm';s.autoFilter='A1:F1';
+ s.getRow(1).eachCell(c=>{c.font={bold:true,color:{argb:'FFFFFFFF'}};c.fill={type:'pattern',pattern:'solid',fgColor:{argb:'FF173B78'}}});save(new Blob([await w.xlsx.writeBuffer()]),'thanaloram.xlsx')};
+// pages are drawn on canvas so the browser shapes Malayalam correctly
+$('#pdf').onclick=async()=>{await document.fonts.ready;const P=new jspdf.jsPDF('l','mm','a4'),N=Math.max(1,Math.ceil(view.length/22)),X=[50,210,620,850,1060,1360];
+ for(let p=0;p<N;p++){const c=document.createElement('canvas');c.width=1754;c.height=1240;const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,1754,1240);g.fillStyle='#173B78';g.fillRect(0,0,1754,160);
+  g.fillStyle='#E9DD13';g.font='bold 56px sans-serif';g.fillText(CFG.title,50,75);g.fillStyle='#fff';g.font='26px sans-serif';g.fillText(`${CFG.org} | ${CFG.date}, ${CFG.day} | ${CFG.time} | Total: ${view.length}`,50,130);
+  g.fillStyle='#102C60';[H,...view.slice(p*22,p*22+22).map(row)].forEach((r,i)=>{g.font=(i?'':'bold ')+'22px sans-serif';r.forEach((v,j)=>g.fillText(v,X[j],220+i*42,(X[j+1]||1720)-X[j]-15));g.fillRect(50,232+i*42,1670,1)});
+  g.fillText(`SKSSF THANALORAM | Page ${p+1} of ${N}`,50,1205);if(p)P.addPage();P.addImage(c.toDataURL('image/jpeg',.92),'JPEG',0,0,297,210)}
+ P.save('thanaloram.pdf')};
+</script>

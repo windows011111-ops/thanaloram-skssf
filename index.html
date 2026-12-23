@@ -1,0 +1,73 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>തണലോരം | SKSSF Karathode Unit</title>
+<link href="https://fonts.googleapis.com/css2?family=Chilanka&family=Noto+Sans+Malayalam:wght@400;700&family=Poppins:wght@400;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0}html{scroll-behavior:smooth}
+body{font:16px/1.6 Poppins,'Noto Sans Malayalam',sans-serif;color:#fff;background:#102C60 radial-gradient(#ffffff14 1.5px,transparent 2px) 0 0/16px 16px;overflow-x:hidden}
+nav{display:flex;gap:16px;padding:14px 5%;align-items:center;flex-wrap:wrap}nav b{margin-right:auto;color:#E9DD13}a{color:#fff;text-decoration:none}
+.btn{display:inline-block;background:#E9DD13;color:#102C60;border:0;border-radius:40px;padding:12px 28px;font:700 16px Poppins;cursor:pointer;transition:transform .2s}.btn:hover{transform:translateY(-3px)}.btn:active{transform:scale(.96)}.btn:disabled{opacity:.6}
+section{padding:56px 5%;text-align:center}
+.hero{background:linear-gradient(120deg,#173B78,#102C60,#173B78);background-size:300%;animation:bg 12s infinite alternate;position:relative}
+h1{font:clamp(72px,22vw,200px)/1.25 Chilanka,cursive;color:#E9DD13;-webkit-text-stroke:5px #E9DD13;animation:in 1.2s both}
+.rib{background:#fff;color:#102C60;transform:rotate(-4deg);margin:10px -10%;white-space:nowrap;font-weight:700}.rib div{display:inline-block;animation:mv 20s linear infinite}
+.bead{position:absolute;right:6%;top:0;width:34px;height:34px;border-radius:50%;background:#D47A29;box-shadow:0 38px #B52D25,0 76px #D47A29,0 122px 0 8px #B52D25;animation:sw 4s infinite alternate;transform-origin:top}
+#cd{display:flex;justify-content:center;gap:12px;margin:24px}#cd div{background:#ffffff18;border-radius:14px;padding:10px;min-width:70px}#cd b{display:block;font-size:30px;color:#E9DD13}
+.card{max-width:460px;margin:auto;background:#ffffff14;backdrop-filter:blur(8px);border:1px solid #ffffff33;border-radius:22px;padding:24px;text-align:left}
+input[type=text],input[type=tel],#role{width:100%;padding:13px;margin:4px 0 14px;border-radius:12px;border:2px solid transparent;font:inherit;background:#fff;color:#102C60;text-align:left}input:focus,#role:focus{outline:0;border-color:#E9DD13;box-shadow:0 0 0 4px #E9DD1355}
+#list{display:none;background:#fff;border-radius:12px;margin:-8px 0 14px;overflow:hidden;animation:in .25s}#list button{display:block;width:100%;padding:11px;border:0;background:none;font:inherit;color:#102C60;text-align:left}#list button:hover,#list .on{background:#E9DD13}
+#msg{color:#ffd0cc;margin:8px 0}canvas{width:100%;max-width:420px;touch-action:none;border-radius:12px;margin:14px 0;animation:in .8s}
+.conf{position:fixed;top:-12px;width:8px;height:14px;animation:fall 2.5s forwards}
+@keyframes bg{to{background-position:100%}}@keyframes in{from{opacity:0;transform:translateY(30px) scale(.94)}}@keyframes mv{to{transform:translateX(-50%)}}@keyframes sw{to{transform:rotate(7deg)}}@keyframes fall{to{transform:translateY(105vh) rotate(720deg)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+<nav><b>SKSSF THANALORAM</b><a href="#">Home</a><a href="#about">About</a><a href="#reg">Registration</a><a href="#contact">Contact</a><a class="btn" href="#reg">Register now</a></nav>
+<section class="hero"><i class="bead"></i><h1>തണലോരം</h1><div class="rib"><div id="rib"></div></div><p id="info" style="font-weight:700;margin-top:24px"></p><div id="cd"></div><a class="btn" href="#reg">Register now</a></section>
+<section id="about"><h2>About</h2><p style="max-width:60ch;margin:auto">തണലോരം is a programme organised by SKSSF Karathode Unit. Join us at Karathode.</p></section>
+<section id="reg"><div class="card">
+<form id="f"><h2>Registration</h2>
+<label>Full name<input type="text" id="nm" required maxlength="60"></label>
+<label>WhatsApp number (+91)<input type="tel" id="ph" required inputmode="numeric" maxlength="10" placeholder="10-digit number"></label>
+<label>Membership number<input type="text" id="mem" required maxlength="30" pattern="[A-Za-z0-9\/\-]+"></label>
+<span>Role in the organization</span><button type="button" id="role" aria-expanded="false">Select role</button><div id="list"></div>
+<label><input type="checkbox" required> I agree that my registration details will be stored. My photo is used only to make my poster, on this device.</label>
+<p id="msg" role="alert"></p><button class="btn" id="go">Register</button></form>
+<div id="ok" hidden style="text-align:center"><h2>Registration confirmed</h2><p>Your ID: <b id="rid"></b></p><button class="btn" id="next">Make my poster</button></div>
+<div id="ed" hidden style="text-align:center"><input type="file" id="file" accept="image/png,image/jpeg,image/webp"><canvas id="cv" width="1080" height="1350"></canvas>
+<p>Drag the photo to move it.</p><label>Zoom <input type="range" id="zm" min="0.5" max="3" step="0.01" value="1"></label><p><button class="btn" id="rs">Reset</button> <button class="btn" id="dl">Download my poster</button> <button class="btn" id="end">Finish</button></p></div>
+</div></section>
+<section id="contact"><h2>Contact</h2><p>SKSSF Karathode Unit, Karathode</p></section>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script><script src="config.js"></script>
+<script>
+$('#info').textContent=`${CFG.org} | ${CFG.date} | ${CFG.day} ${CFG.time} | ${CFG.place}`;
+$('#rib').textContent='SKSSF THANALORAM • '.repeat(30);
+function tick(){let s=Math.floor((new Date(CFG.start)-Date.now())/1000);$('#cd').innerHTML=s>0?[['Days',s/86400],['Hours',s/3600%24],['Minutes',s/60%60],['Seconds',s%60]].map(([l,v])=>`<div><b>${Math.floor(v)}</b>${l}</div>`).join(''):'<div>The programme has started</div>'}tick();setInterval(tick,1000);
+let role='';const list=$('#list'),rb=$('#role');
+const open=o=>{list.style.display=o?'block':'none';rb.setAttribute('aria-expanded',o)};
+rb.onclick=()=>open(list.style.display!='block');
+CFG.roles.forEach(r=>{const b=document.createElement('button');b.type='button';b.textContent=r;b.onclick=()=>{role=r;rb.textContent=r;[...list.children].forEach(c=>c.className=c==b?'on':'');open(false)};list.append(b)});
+let person;
+$('#f').onsubmit=async e=>{e.preventDefault();const m=$('#msg'),ph=$('#ph').value.trim(),name=$('#nm').value.trim();
+ if(!/^[6-9]\d{9}$/.test(ph))return m.textContent='Enter a valid 10-digit Indian mobile number.';
+ if(!name||!role)return m.textContent='Enter your name and select your role.';
+ $('#go').disabled=true;$('#go').textContent='Registering…';
+ const {data,error}=await db.rpc('register',{p_name:name,p_phone:'+91'+ph,p_member:$('#mem').value.trim(),p_role:role});
+ $('#go').disabled=false;$('#go').textContent='Register';
+ if(error)return m.textContent=error.code=='23505'?'This membership number is already registered.':'Registration failed. Check your connection and try again.';
+ person={name,role};$('#rid').textContent=data;$('#f').hidden=true;$('#ok').hidden=false;
+ for(let i=0;i<60;i++){const c=document.createElement('i');c.className='conf';c.style.cssText=`left:${Math.random()*100}vw;background:${['#E9DD13','#fff','#B52D25','#D47A29'][i%4]};animation-delay:${Math.random()}s`;document.body.append(c);setTimeout(()=>c.remove(),3600)}};
+const cv=$('#cv'),g=cv.getContext('2d'),bg=new Image();let img,ox=0,oy=0,last;
+bg.src='assets/thanaloram-original-poster.webp';bg.onerror=()=>alert('Poster image is missing from the assets folder.');
+function draw(){if(!bg.complete)return;const p=CFG.photo;g.drawImage(bg,0,0,1080,1350);
+ g.save();g.beginPath();p.shape=='circle'?g.ellipse(p.x+p.w/2,p.y+p.h/2,p.w/2,p.h/2,0,0,7):g.rect(p.x,p.y,p.w,p.h);g.fillStyle='#173B78';g.fill();g.lineWidth=p.border*2;g.strokeStyle=p.borderColor;g.stroke();g.clip();
+ if(img){const k=Math[p.fit=='cover'?'max':'min'](p.w/img.width,p.h/img.height)*$('#zm').value,w=img.width*k,h=img.height*k;g.drawImage(img,p.x+(p.w-w)/2+ox,p.y+(p.h-h)/2+oy,w,h)}g.restore();
+ g.textAlign='center';g.fillStyle=CFG.textColor;
+ for(const k of ['name','role'])if(CFG[k].show){g.font=`700 ${CFG[k].size}px Poppins,'Noto Sans Malayalam'`;g.fillText(person[k],540,CFG[k].y,900)}}
+const reset=()=>{ox=oy=0;$('#zm').value=1;draw()};
+const clear=()=>{if(img)URL.revokeObjectURL(img.src);img=null;$('#file').value=''};
+$('#next').onclick=async()=>{$('#ok').hidden=true;$('#ed').hidden=false;await Promise.all([document.fonts.load("700 36px 'Noto Sans Malayalam'",person.name),document.fonts.load('700 36px Poppins'),bg.decode()]).catch(()=>{});draw()};
+$('#file').onchange=e=>{const f=e.target.files[0];if(!f)return;clear();const i=new Image();i.onload=()=>{img=i;reset()};i.src=URL.createObjectURL(f)};
+$('#zm').oninput=draw;$('#rs').onclick=reset;
+cv.onpointerdown=e=>{last=e;cv.setPointerCapture(e.pointerId)};cv.onpointerup=cv.onpointercancel=()=>last=null;
+cv.onpointermove=e=>{if(!last)return;const k=1080/cv.clientWidth;ox+=(e.clientX-last.clientX)*k;oy+=(e.clientY-last.clientY)*k;last=e;draw()};
+$('#dl').onclick=()=>{if(!img)return alert('Choose your photo first.');cv.toBlob(b=>{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='thanaloram-poster.png';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)})};
+$('#end').onclick=()=>{clear();location.reload()};addEventListener('pagehide',clear);
+</script></html>
