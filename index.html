@@ -32,11 +32,13 @@ input[type=text],input[type=tel],#role{width:100%;padding:13px;margin:4px 0 14px
 <p id="msg" role="alert"></p><button class="btn" id="go">Register</button></form>
 <div id="ok" hidden style="text-align:center"><h2>Registration confirmed</h2><p>Your ID: <b id="rid"></b></p><button class="btn" id="next">Make my poster</button></div>
 <div id="ed" hidden style="text-align:center"><input type="file" id="file" accept="image/png,image/jpeg,image/webp"><canvas id="cv" width="1080" height="1350"></canvas>
-<p>Drag the photo to move it.</p><label>Zoom <input type="range" id="zm" min="0.5" max="3" step="0.01" value="1"></label><p><button class="btn" id="rs">Reset</button> <button class="btn" id="dl">Download my poster</button> <button class="btn" id="end">Finish</button></p></div>
+<p>Drag the photo to move it.</p><label>Zoom <input type="range" id="zm" min="1" max="3" step="0.01" value="1"></label><p><button class="btn" id="rs">Reset</button> <button class="btn" id="dl">Download my poster</button> <button class="btn" id="end">Finish</button></p></div>
 </div></section>
 <section id="contact"><h2>Contact</h2><p>SKSSF Karathode Unit, Karathode</p></section>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script><script src="config.js"></script>
 <script>
+// poster layout (overrides config.js, so your keys there stay untouched)
+Object.assign(CFG,{photo:{x:193,y:726,w:307,h:383,shape:'rect',border:0,fit:'cover'},name:{show:true,y:1165,size:30},role:{show:true,y:1196,size:21},textColor:'#FFFFFF'});
 $('#info').textContent=`${CFG.org} | ${CFG.date} | ${CFG.day} ${CFG.time} | ${CFG.place}`;
 $('#rib').textContent='SKSSF THANALORAM • '.repeat(30);
 function tick(){let s=Math.floor((new Date(CFG.start)-Date.now())/1000);$('#cd').innerHTML=s>0?[['Days',s/86400],['Hours',s/3600%24],['Minutes',s/60%60],['Seconds',s%60]].map(([l,v])=>`<div><b>${Math.floor(v)}</b>${l}</div>`).join(''):'<div>The programme has started</div>'}tick();setInterval(tick,1000);
@@ -57,10 +59,10 @@ $('#f').onsubmit=async e=>{e.preventDefault();const m=$('#msg'),ph=$('#ph').valu
 const cv=$('#cv'),g=cv.getContext('2d'),bg=new Image();let img,ox=0,oy=0,last;
 bg.src='assets/thanaloram-original-poster.webp';bg.onerror=()=>alert('Poster image is missing from the assets folder.');
 function draw(){if(!bg.complete)return;const p=CFG.photo;g.drawImage(bg,0,0,1080,1350);
- g.save();g.beginPath();p.shape=='circle'?g.ellipse(p.x+p.w/2,p.y+p.h/2,p.w/2,p.h/2,0,0,7):g.rect(p.x,p.y,p.w,p.h);g.fillStyle='#173B78';g.fill();g.lineWidth=p.border*2;g.strokeStyle=p.borderColor;g.stroke();g.clip();
- if(img){const k=Math[p.fit=='cover'?'max':'min'](p.w/img.width,p.h/img.height)*$('#zm').value,w=img.width*k,h=img.height*k;g.drawImage(img,p.x+(p.w-w)/2+ox,p.y+(p.h-h)/2+oy,w,h)}g.restore();
+ g.save();g.beginPath();p.shape=='circle'?g.ellipse(p.x+p.w/2,p.y+p.h/2,p.w/2,p.h/2,0,0,7):g.rect(p.x,p.y,p.w,p.h);g.fillStyle='#fff';g.fill();g.clip();
+ if(img){const k=Math[p.fit=='cover'?'max':'min'](p.w/img.width,p.h/img.height)*$('#zm').value,w=img.width*k,h=img.height*k,mx=Math.abs(w-p.w)/2,my=Math.abs(h-p.h)/2;ox=Math.max(-mx,Math.min(mx,ox));oy=Math.max(-my,Math.min(my,oy));g.drawImage(img,p.x+(p.w-w)/2+ox,p.y+(p.h-h)/2+oy,w,h)}g.restore();
  g.textAlign='center';g.fillStyle=CFG.textColor;
- for(const k of ['name','role'])if(CFG[k].show){g.font=`700 ${CFG[k].size}px Poppins,'Noto Sans Malayalam'`;g.fillText(person[k],540,CFG[k].y,900)}}
+ for(const k of ['name','role'])if(CFG[k].show){g.font=`700 ${CFG[k].size}px Poppins,'Noto Sans Malayalam'`;g.fillText(person[k],CFG.photo.x+CFG.photo.w/2,CFG[k].y,340)}}
 const reset=()=>{ox=oy=0;$('#zm').value=1;draw()};
 const clear=()=>{if(img)URL.revokeObjectURL(img.src);img=null;$('#file').value=''};
 $('#next').onclick=async()=>{$('#ok').hidden=true;$('#ed').hidden=false;await Promise.all([document.fonts.load("700 36px 'Noto Sans Malayalam'",person.name),document.fonts.load('700 36px Poppins'),bg.decode()]).catch(()=>{});draw()};
